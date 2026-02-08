@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Fire Service Test 1 Review</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+            padding: 15px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 5px;
+            font-size: 1.8em;
+            background: linear-gradient(45deg, #e94560, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #a0a0a0;
+            margin-bottom: 15px;
+            font-size: 0.9em;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .tab-btn {
+            padding: 12px 25px;
+            font-size: 1em;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            transition: all 0.2s;
+            -webkit-appearance: none;
+        }
+        
+        .tab-btn.active {
+            background: linear-gradient(45deg, #e94560, #ff6b6b);
+        }
+        
+        .section {
+            display: none;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        .mode-selector {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .mode-btn {
+            padding: 8px 15px;
+            border: 2px solid rgba(255,255,255,0.3);
+            background: transparent;
+            color: #fff;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.85em;
+            -webkit-appearance: none;
+        }
+        
+        .mode-btn.active {
+            background: rgba(233, 69, 96, 0.3);
+            border-color: #e94560;
+        }
+        
+        .card-counter {
+            text-align: center;
+            margin-bottom: 10px;
+            color: #a0a0a0;
+            font-size: 0.9em;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 3px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #e94560, #ff6b6b);
+            transition: width 0.3s;
+        }
+        
+        .flashcard-container {
+            perspective: 1000px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .flashcard {
+            width: 100%;
+            min-height: 280px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+            cursor: pointer;
+        }
+        
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+        
+        .flashcard-face {
+            position: absolute;
+            width: 100%;
+            min-height: 280px;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        
+        .flashcard-front {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .flashcard-back {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            transform: rotateY(180deg);
+        }
+        
+        .card-chapter {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            font-size: 0.75em;
+            text-transform: uppercase;
+            background: rgba(0,0,0,0.2);
+            padding: 5px 10px;
+            border-radius: 20px;
+        }
+        
+        .card-number {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 0.9em;
+            opacity: 0.7;
+        }
+        
+        .card-question {
+            font-size: 1.1em;
+            text-align: center;
+            line-height: 1.4;
+            margin-top: 30px;
+            padding: 0 10px;
+        }
+        
+        .card-answer {
+            font-size: 1.3em;
+            text-align: center;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        
+        .flip-hint {
+            position: absolute;
+            bottom: 15px;
+            font-size: 0.8em;
+            opacity: 0.6;
+        }
+        
+        .flashcard-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .control-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            background: rgba(255,255,255,0.15);
+            color: #fff;
+            -webkit-appearance: none;
+        }
+        
+        .control-btn:active {
+            background: rgba(255,255,255,0.25);
+            transform: scale(0.95);
+        }
+        
+        .quiz-question {
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            line-height: 1.4;
+            padding: 15px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 15px;
+            border-left: 4px solid #e94560;
+        }
+        
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .quiz-option {
+            padding: 15px;
+            background: rgba(255,255,255,0.1);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1em;
+        }
+        
+        .quiz-option.correct {
+            background: rgba(46, 204, 113, 0.3);
+            border-color: #2ecc71;
+        }
+        
+        .quiz-option.wrong {
+            background: rgba(231, 76, 60, 0.3);
+            border-color: #e74c3c;
+        }
+        
+        .quiz-option.disabled {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+        
+        .quiz-feedback {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: bold;
+            display: none;
+        }
+        
+        .quiz-feedback.show {
+            display: block;
+        }
+        
+        .quiz-feedback.correct {
+            background: rgba(46, 204, 113, 0.2);
+            color: #2ecc71;
+        }
+        
+        .quiz-feedback.wrong {
+            background: rgba(231, 76, 60, 0.2);
+            color: #e74c3c;
+        }
+        
+        .quiz-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        
+        .quiz-progress {
+            color: #a0a0a0;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+        
+        .score-display {
+            text-align: center;
+            padding: 30px;
+        }
+        
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #e94560, #ff6b6b);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px auto;
+            font-size: 2em;
+            font-weight: bold;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔥 Fire Service Test 1</h1>
+        <p class="subtitle">106 Questions | ICS, Detection & Maintenance</p>
+        
+        <div class="nav-tabs">
+            <button class="tab-btn active" id="tab-flashcards">🎴 Flash Cards</button>
+            <button class="tab-btn" id="tab-quiz">📝 Quiz</button>
+        </div>
+        
+        <div id="flashcards" class="section active">
+            <div class="mode-selector" id="flashcard-modes">
+                <button class="mode-btn active" data-mode="all">All Cards</button>
+                <button class="mode-btn" data-mode="ics">ICS</button>
+                <button class="mode-btn" data-mode="detection">Detection</button>
+                <button class="mode-btn" data-mode="maintenance">Maintenance</button>
+            </div>
+            
+            <div class="card-counter">Card <span id="currentCard">1</span> of <span id="totalCards">106</span></div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="cardProgress" style="width: 0.9%"></div>
+            </div>
+            
+            <div class="flashcard-container">
+                <div class="flashcard" id="flashcard">
+                    <div class="flashcard-face flashcard-front">
+                        <span class="card-chapter" id="cardChapter">Chapter 22: ICS</span>
+                        <span class="card-number" id="cardNumber">#1</span>
+                        <div class="card-question" id="cardQuestion">Loading...</div>
+                        <span class="flip-hint">Tap to flip</span>
+                    </div>
+                    <div class="flashcard-face flashcard-back">
+                        <span class="card-number" id="cardNumberBack">#1</span>
+                        <div class="card-answer" id="cardAnswer">Loading...</div>
+                        <span class="flip-hint">Tap to flip back</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flashcard-controls">
+                <button class="control-btn" id="btn-prev">← Prev</button>
+                <button class="control-btn" id="btn-shuffle">🔀 Shuffle</button>
+                <button class="control-btn" id="btn-next">Next →</button>
+            </div>
+        </div>
+        
+        <div id="quiz" class="section">
+            <div class="mode-selector" id="quiz-modes">
+                <button class="mode-btn active" data-quiz="all">All</button>
+                <button class="mode-btn" data-quiz="ics">ICS Only</button>
+                <button class="mode-btn" data-quiz="detection">Detection Only</button>
+                <button class="mode-btn" data-quiz="maintenance">Maintenance Only</button>
+            </div>
+            
+            <div id="quizContent">
+                <div class="quiz-progress">Question <span id="quizCurrent">1</span> of <span id="quizTotal">20</span></div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="quizProgress"></div>
+                </div>
+                
+                <div class="quiz-question" id="quizQuestion"></div>
+                <div class="quiz-options" id="quizOptions"></div>
+                <div class="quiz-feedback" id="quizFeedback"></div>
+                
+                <div class="quiz-controls">
+                    <button class="control-btn" id="btn-skip">Skip</button>
+                    <button class="control-btn" id="btn-next-q" style="display:none;">Next</button>
+                </div>
+            </div>
+            
+            <div id="quizResults" class="score-display hidden">
+                <h2>Quiz Complete!</h2>
+                <div class="score-circle" id="finalScore">0%</div>
+                <p id="scoreMessage"></p>
+                <button class="control-btn" id="btn-restart">Restart</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // All data
+        const allQuestions = [
+            {q: "A(n) _______, which includes information such as where and when the incident occurred, should be completed each time a fire department unit responds to an incident.", a: "incident report", chapter: "Chapter 22: ICS"},
+            {q: "A _______ is a group of people who are assigned to a specific apparatus and who have specific responsibilities at an emergency scene under the command of the company officer.", a: "company", chapter: "Chapter 22: ICS"},
+            {q: "The _______ is responsible for gathering incident information and releasing it to the news media and other agencies through social media.", a: "public information officer", chapter: "Chapter 22: ICS"},
+            {q: "The primary reason for establishing groups and divisions is to maintain an effective _______.", a: "span of control", chapter: "Chapter 22: ICS"},
+            {q: "The rank-based hierarchical structure that creates an orderly line of authority is referred to as _______.", a: "chain of command", chapter: "Chapter 22: ICS"},
+            {q: "The _______ functions as the representative of command to coordinate with representatives from assisting and cooperating agencies.", a: "liaison officer", chapter: "Chapter 22: ICS"},
+            {q: "_______ is the only position in the ICS that must be filled at every incident.", a: "Incident command", chapter: "Chapter 22: ICS"},
+            {q: "Organizations in the United States begin to move toward a standardized method of managing incidents in the _______.", a: "early 1970s, after several large-scale wildland fires in California", chapter: "Chapter 22: ICS"},
+            {q: "A _______ refers to companies and/or crews working on the same task or function, although not necessarily in the same location.", a: "group", chapter: "Chapter 22: ICS"},
+            {q: "The _______ is command's point of contact for representatives from assisting and cooperating agencies.", a: "liaison officer", chapter: "Chapter 22: ICS"},
+            {q: "The side of a building designated as the _______ side is considered the tactical side.", a: "ALPHA", chapter: "Chapter 22: ICS"},
+            {q: "_______ are the events and outcomes that can be reasonably assumed, predicted or anticipated based on facts, observations, common sense or previous experiences.", a: "PROBABILITIES", chapter: "Chapter 22: ICS"},
+            {q: "Once life safety is ensured and the incident is stabilized, actions can be taken for _______.", a: "CONSERVING PROPERTY", chapter: "Chapter 22: ICS"},
+            {q: "The _______ is the location where resources are placed while waiting for tactical assignment.", a: "STAGING AREA", chapter: "Chapter 22: ICS"},
+            {q: "Firefighters working inside a building are divided into division based on the floor they are working. For example, crews on 5th floor would be Division 5 and the Radio designation for the officer assigned to that area would be _______.", a: "DIVISION 5", chapter: "Chapter 22: ICS"},
+            {q: "The individual who initially established command must formally announce that fact _______.", a: "OVER THE RADIO", chapter: "Chapter 22: ICS"},
+            {q: "A _______ is a specific term that identifies a team of two or more firefighters working to accomplish a specific task without an apparatus.", a: "CREW", chapter: "Chapter 22: ICS"},
+            {q: "_______ is the rapid evaluation and analysis of an incident to determine which resources need to be deployed and which actions can be undertaken safely.", a: "SIZE UP", chapter: "Chapter 22: ICS"},
+            {q: "The general staff positions within the ICS are _______.", a: "FLOP (Finance, Logistics, Operations, Planning)", chapter: "Chapter 22: ICS"},
+            {q: "Size-up relies on two basic categories of information, which are _______.", a: "FACTS AND PROBABILITIES", chapter: "Chapter 22: ICS"},
+            {q: "The _______ section is not staffed at most incidents because cost and accounting issues are typically addressed after the incident.", a: "Administration (Finance/Administration)", chapter: "Chapter 22: ICS"},
+            {q: "The NIMS _______ course provides an overview of the ICS along with its history and organizational structure.", a: "IS-100", chapter: "Chapter 22: ICS"},
+            {q: "The _______ is a formal system with defined roles and responsibilities for handling unexpected or emergency incidents.", a: "Incident Management System", chapter: "Chapter 22: ICS"},
+            {q: "The U.S. Department of Homeland Security developed the _______ to provide a consistent, nationwide framework for incident management based partly on the previous work done by the fire service in developing the ICS.", a: "National Incident Management System (NIMS)", chapter: "Chapter 22: ICS"},
+            {q: "A _______ is an individual, a company, or a crew with an identified supervisor that can perform specific tasks at an incident or planned event.", a: "single resource", chapter: "Chapter 22: ICS"},
+            {q: "A _______ refers to companies and/or crews working in the same geographic area.", a: "Division", chapter: "Chapter 22: ICS"},
+            {q: "_______ is the concept that each person reports to only one direct supervisor, each supervisor answers to only one boss, and so on.", a: "Unity of command", chapter: "Chapter 22: ICS"},
+            {q: "The liaison officer should set up their point of operations _______.", a: "adjacent to, but not inside the incident command post", chapter: "Chapter 22: ICS"},
+            {q: "Key components of an effective Incident Command System include _______.", a: "planning, delegation, supervision, and communication", chapter: "Chapter 22: ICS"},
+            {q: "_______ is considered a 'section' within the Incident Command System.", a: "Planning", chapter: "Chapter 22: ICS"},
+            {q: "The exterior sides of a building are generally referred to and identified as _______.", a: "Sides A, B, C, and D (Alpha, Bravo, Charlie, Delta)", chapter: "Chapter 22: ICS"},
+            {q: "A(n) _______ directly supervises a small crew of firefighters, such as an engine company or ladder company.", a: "company officer", chapter: "Chapter 22: ICS"},
+            {q: "The acronym _______, created by Chief Lloyd Layman can be used by fire departments to achieve the three incident priorities.", a: "RECEO", chapter: "Chapter 22: ICS"},
+            {q: "The maximum number of individuals or resources that one person can supervise or manage effectively is the _______.", a: "span of control", chapter: "Chapter 22: ICS"},
+            {q: "The 'C' in the acronym RECEO stands for _______.", a: "confinement of the fire", chapter: "Chapter 22: ICS"},
+            {q: "At a minimum, the _______ of any involved persons should be recorded in an incident report.", a: "name, birthdate, address, and telephone number", chapter: "Chapter 22: ICS"},
+            {q: "_______ is a risk-benefit analysis that weighs the viability and survivability of potential victims based on the current conditions in the structure.", a: "Survivability profiling", chapter: "Chapter 22: ICS"},
+            {q: "Most fire departments operate within a(n) _______ command structure with various ranks of authority and responsibility.", a: "paramilitary-style", chapter: "Chapter 22: ICS"},
+            {q: "The _______ section is responsible for providing supplies, services, facilities, and materials during an incident.", a: "logistics", chapter: "Chapter 22: ICS"},
+            {q: "The mnemonic _______ provides guidance for initial engine company operations upon arrival at a structure fire scene.", a: "S.L.I.C.E.--R.S.", chapter: "Chapter 22: ICS"},
+            {q: "Personnel functioning within the _______ section perform tactical operations such as fighting the fire, rescuing trapped individuals, and treating injured victims.", a: "operations", chapter: "Chapter 22: ICS"},
+            {q: "The _______ section is responsible for taking direct action to control the incident.", a: "operations", chapter: "Chapter 22: ICS"},
+            {q: "_______ are events and outcomes that can be reasonably assumed, predicted, or anticipated based on facts, observations, common sense, and previous experiences.", a: "Probabilities", chapter: "Chapter 22: ICS"},
+            {q: "A(n) _______ creates a single set of incident goals and objectives and fosters mutual communication and cooperation among agencies.", a: "Unified command", chapter: "Chapter 22: ICS"},
+            {q: "The military alphabet word _______ is used to describe the front of a building.", a: "Alpha", chapter: "Chapter 22: ICS"},
+            {q: "Groups and divisions place several single resources under one leader designated the _______.", a: "Division supervisor", chapter: "Chapter 22: ICS"},
+            {q: "In older systems; when the sprinkler system is activated, the main alarm valve opens, water is fed through the pipes, then the _______ activates to notify people outside the building that water is flowing.", a: "water-motor gong", chapter: "Chapter 24: Detection"},
+            {q: "One type of active smoke control creates pressure differences between the fire area and areas around the fire area that are sometimes called a(n) _______.", a: "pressure sandwich", chapter: "Chapter 24: Detection"},
+            {q: "Most of North America follows the applicable _______ standards and codes for fire protection systems.", a: "NFPA", chapter: "Chapter 24: Detection"},
+            {q: "Compared to commercial sprinkler systems, residential sprinkler systems _______.", a: "use smaller, quicker activating heads", chapter: "Chapter 24: Detection"},
+            {q: "_______ describes the minimum standards for automatic sprinkler systems.", a: "NFPA 13", chapter: "Chapter 24: Detection"},
+            {q: "A(n) _______ water mist system exposes the system piping to pressures between 175 psi and 500 psi.", a: "intermediate-pressure", chapter: "Chapter 24: Detection"},
+            {q: "Supervising station alarm systems communicate between the protected property and the fire department or a monitoring location staffed 24 hours per day and are available in three types---remote, proprietary, and _______.", a: "central station", chapter: "Chapter 24: Detection"},
+            {q: "When the air pressure in a(n) _______ drops, the water pressure opens the deluge valve to the deluge system.", a: "pilot line", chapter: "Chapter 24: Detection"},
+            {q: "Spare sprinkler heads that match those in the system should be kept in a(n) _______.", a: "head box", chapter: "Chapter 24: Detection"},
+            {q: "Systems with a(n) _______ delay sounding the alarm for 30 to 60 seconds after an initiating device activates.", a: "alarm verification feature", chapter: "Chapter 24: Detection"},
+            {q: "_______ standpipe systems provide adequate volume and pressure at the hose valve at all times.", a: "AUTOMATIC WET", chapter: "Chapter 24: Detection"},
+            {q: "A _______ is an audible tone and/or flashing lights that indicate that the alarm was activated.", a: "FIRE ALARM SIGNAL", chapter: "Chapter 24: Detection"},
+            {q: "A _______ contains a sensor called a photocell that detects light and an LED light that emits a straight beam of light across the sensing chamber.", a: "PHOTOELECTRIC SMOKE DETECTOR", chapter: "Chapter 24: Detection"},
+            {q: "NFPA _______ is the National Fire Alarm and Signaling Code.", a: "72", chapter: "Chapter 24: Detection"},
+            {q: "A _______ system is listed and approved for complete fire extinguishment.", a: "WATER MIST SYSTEM", chapter: "Chapter 24: Detection"},
+            {q: "_______ standpipe system is designed for use by fire department personnel only.", a: "CLASS I", chapter: "Chapter 24: Detection"},
+            {q: "A _______ water mist system exposes the system piping to pressures between 175 psi and 500 psi.", a: "INTERMEDIATE-PRESSURE", chapter: "Chapter 24: Detection"},
+            {q: "An example of a _______ detector that activates when the temperature of a room increases more than 12 degrees F in one minute.", a: "RATE-OF-RISE", chapter: "Chapter 24: Detection"},
+            {q: "In a frangible bulb automatic sprinkler, _______ indicates the highest temperature rating.", a: "BLACK", chapter: "Chapter 24: Detection"},
+            {q: "A _______ is often installed in areas where computers or sensitive electronic equipment is used or where valuable documents are stored.", a: "gaseous suppression system", chapter: "Chapter 24: Detection"},
+            {q: "_______ controls fire alarm systems that operate other building functions such as electromagnetic doors, air handling units, and elevators.", a: "Emergency control function interface", chapter: "Chapter 24: Detection"},
+            {q: "_______ continuously capture air samples and measure the concentrations of specific gases or products of combustion.", a: "Air sampling type detectors", chapter: "Chapter 24: Detection"},
+            {q: "_______ extinguishing agents interrupt the chemical reaction between fuel and oxygen.", a: "Halogenated", chapter: "Chapter 24: Detection"},
+            {q: "Proper documentation for every fire protection system test should be kept for _______.", a: "1 year past the date of the next test", chapter: "Chapter 24: Detection"},
+            {q: "A(n) _______ smoke detector works on the principle that burning materials release many different products of combustion, including electrically charged microscopic particles.", a: "Ionization", chapter: "Chapter 24: Detection"},
+            {q: "A _______ is the most common and least expensive type of automatic sprinkler system.", a: "wet pipe sprinkler system", chapter: "Chapter 24: Detection"},
+            {q: "A(n) _______ speeds up the removal of air from a dry pipe system.", a: "Accelerator", chapter: "Chapter 24: Detection"},
+            {q: "In most cases, _______ sprinklers need to activate to control a fire.", a: "At least one or two", chapter: "Chapter 24: Detection"},
+            {q: "A(n) _______ standpipe system does not have a permanent connection to a water supply, so the FDC must be connected to the pump on the engine to pump water into the system.", a: "manual dry", chapter: "Chapter 24: Detection"},
+            {q: "A(n) _______ indicates the fire alarm is not operating properly.", a: "trouble signal", chapter: "Chapter 24: Detection"},
+            {q: "Automatic sprinkler systems include sprinkler heads, piping and fittings, valves, water supply, and _______.", a: "waterflow alarm", chapter: "Chapter 24: Detection"},
+            {q: "_______ requires someone from within the facility to call 911 when the fire alarm system activates.", a: "Protected premises fire alarm system", chapter: "Chapter 24: Detection"},
+            {q: "If a hose line is connected to an outlet without a _______, the water pressure could rupture the hose.", a: "flow restrictor", chapter: "Chapter 24: Detection"},
+            {q: "A(n) _______ is a display that contains one or more indicator lamps, alphanumeric displays, or other means to provide status information about a circuit, condition, or location that activated the alarm so that responding fire personnel know what actions to take.", a: "annunciator", chapter: "Chapter 24: Detection"},
+            {q: "An ESFR is most likely to be used in a(n) _______.", a: "large warehouse", chapter: "Chapter 24: Detection"},
+            {q: "Discharge of a _______ system is usually delayed 30 to 60 seconds after the detector is activated to allow workers to evacuate the area.", a: "clean agent", chapter: "Chapter 24: Detection"},
+            {q: "The _______ displays OPEN or SHUT to indicate the position of the valve.", a: "Post indicator valve (PIV)", chapter: "Chapter 24: Detection"},
+            {q: "Deluge systems are most likely to be used in _______.", a: "aircraft hangars", chapter: "Chapter 24: Detection"},
+            {q: "An OS&Y indicator valve is open when the _______.", a: "stem is out", chapter: "Chapter 24: Detection"},
+            {q: "Each outlet in _______ standpipe has a 2½-in. male coupling and a valve to open the water supply after the attack line is connected.", a: "Class I", chapter: "Chapter 24: Detection"},
+            {q: "A _______ is a heat detector that activates when the temperature of the surrounding air increases by more than a set amount in a given period of time.", a: "rate-of-rise detector", chapter: "Chapter 24: Detection"},
+            {q: "A _______ requires two or more initiating devices to activate before the alarm sounds.", a: "cross-zoned system", chapter: "Chapter 24: Detection"},
+            {q: "The _______ has a threaded stem that moves in and out as the valve is opened or closed.", a: "OS&Y valve", chapter: "Chapter 24: Detection"},
+            {q: "_______ standpipe is for use by specially trained building occupants or firefighters to attack fires at the incipient stage only.", a: "Class II", chapter: "Chapter 24: Detection"},
+            {q: "The sprinkler system _______ valve is used to prevent nuisance alarms caused by pressure variations and surges in the water supply system.", a: "alarm", chapter: "Chapter 24: Detection"},
+            {q: "A _______ has pressurized water in the system that discharges when activated.", a: "sprinkler system", chapter: "Chapter 24: Detection"},
+            {q: "What is an indicator that a hose should be removed from service?", a: "BLISTER ON THE HOSE JACKET (also leaks, coupling loosening or separating, hose rupturing or bursting)", chapter: "IFSTA Ch 6: Maintenance"},
+            {q: "Which statement is true of cleaning fire equipment?", a: "PERSONNEL SHOULD CONSULT THE SAFETY DATA SHEET (SDS) WHEN USING SOLVENTS", chapter: "IFSTA Ch 6: Maintenance"},
+            {q: "The ideal fire hose test site should be _______.", a: "PAVED WITH A SLIGHT GRADE", chapter: "IFSTA Ch 6: Maintenance"},
+            {q: "When should power tools be inspected?", a: "AT THE BEGINNING OF EACH WORK SHIFT", chapter: "IFSTA Ch 6: Maintenance"},
+            {q: "Inspection and maintenance of a power plant or electrical generator include: _______.", a: "REPLACING THE SPARK PLUG IF IT IS DAMAGED", chapter: "IFSTA Ch 6: Maintenance"},
+            {q: "When would a fire service hose need to be tested?", a: "ANNUALLY, AFTER REPAIRS OR AFTER A VEHICLE HAS RUN OVER THE HOSE", chapter: "IFSTA Ch 6: Maintenance"},
+            {q: "Maintenance of power rescue tools includes: _______.", a: "KEEP BATTERY PACKS FULLY CHARGED", chapter: "IFSTA Ch 6: Maintenance"},
+            {q: "Deep-cycle batteries: _______.", a: "ARE DESIGNED TO BE FULLY DISCHARGED BEFORE THEY ARE CHARGED AGAIN", chapter: "IFSTA Ch 6: Maintenance"},
+            {q: "When pressurizing a hose for testing, firefighters should: _______.", a: "LAY THE HOSE FLAT ON THE GROUND BEFORE CHARGING IT", chapter: "IFSTA Ch 6: Maintenance"},
+            {q: "When using a fire department pumper for hose testing the hose should be connected on the _______.", a: "SIDE OF THE APPARATUS OPPOSITE THE PUMP PANEL", chapter: "IFSTA Ch 6: Maintenance"},
+            {q: "What information should be kept in fire hose records?", a: "DATE AND RESULTS OF PERIODIC TESTING", chapter: "IFSTA Ch 6: Maintenance"},
+            {q: "Which statement is true of conducting fire hose test?", a: "ANY HOSE TESTS SHOULD BE RECORDED AND DOCUMENTED", chapter: "IFSTA Ch 6: Maintenance"},
+            {q: "What is a maintenance responsibility of a Firefighter II?", a: "Documenting maintenance on appropriate forms or records", chapter: "IFSTA Ch 6: Maintenance"},
+            {q: "When conducting maintenance of portable lighting equipment, firefighters should: _______.", a: "inspect all electrical cords for damage", chapter: "IFSTA Ch 6: Maintenance"}
+        ];
+
+        // State
+        let currentCardIndex = 0;
+        let filteredCards = [...allQuestions];
+        let shuffledCards = [...filteredCards];
+        let quizQuestions = [];
+        let currentQuizIndex = 0;
+        let quizScore = 0;
+        let answered = false;
+
+        // Setup all event listeners when DOM is ready
+        document.addEventListener('DOMContentLoaded', function() {
+            // Tab switching
+            document.getElementById('tab-flashcards').addEventListener('click', function() {
+                showTab('flashcards');
+            });
+            document.getElementById('tab-quiz').addEventListener('click', function() {
+                showTab('quiz');
+            });
+
+            // Flashcard controls
+            document.getElementById('flashcard').addEventListener('click', flipCard);
+            document.getElementById('btn-prev').addEventListener('click', function(e) {
+                e.stopPropagation();
+                prevCard();
+            });
+            document.getElementById('btn-next').addEventListener('click', function(e) {
+                e.stopPropagation();
+                nextCard();
+            });
+            document.getElementById('btn-shuffle').addEventListener('click', function(e) {
+                e.stopPropagation();
+                shuffleCards();
+            });
+
+            // Flashcard mode buttons
+            document.querySelectorAll('#flashcard-modes .mode-btn').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    setCardMode(this.getAttribute('data-mode'));
+                });
+            });
+
+            // Quiz mode buttons
+            document.querySelectorAll('#quiz-modes .mode-btn').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    setQuizMode(this.getAttribute('data-quiz'));
+                });
+            });
+
+            // Quiz controls
+            document.getElementById('btn-skip').addEventListener('click', skipQuestion);
+            document.getElementById('btn-next-q').addEventListener('click', nextQuizQuestion);
+            document.getElementById('btn-restart').addEventListener('click', restartQuiz);
+
+            // Initialize
+            updateCardDisplay();
+        });
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(function(btn) {
+                btn.classList.remove('active');
+            });
+            document.querySelectorAll('.section').forEach(function(sec) {
+                sec.classList.remove('active');
+            });
+
+            if (tabName === 'flashcards') {
+                document.getElementById('tab-flashcards').classList.add('active');
+                document.getElementById('flashcards').classList.add('active');
+            } else {
+                document.getElementById('tab-quiz').classList.add('active');
+                document.getElementById('quiz').classList.add('active');
+                generateQuizQuestions();
+            }
+        }
+
+        function setCardMode(mode) {
+            document.querySelectorAll('#flashcard-modes .mode-btn').forEach(function(btn) {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            if (mode === 'all') {
+                filteredCards = [...allQuestions];
+            } else if (mode === 'ics') {
+                filteredCards = allQuestions.filter(function(q) { return q.chapter === "Chapter 22: ICS"; });
+            } else if (mode === 'detection') {
+                filteredCards = allQuestions.filter(function(q) { return q.chapter === "Chapter 24: Detection"; });
+            } else if (mode === 'maintenance') {
+                filteredCards = allQuestions.filter(function(q) { return q.chapter === "IFSTA Ch 6: Maintenance"; });
+            }
+            shuffledCards = [...filteredCards];
+            currentCardIndex = 0;
+            updateCardDisplay();
+        }
+
+        function updateCardDisplay() {
+            if (shuffledCards.length === 0) return;
+            
+            var card = shuffledCards[currentCardIndex];
+            var originalIndex = allQuestions.indexOf(card) + 1;
+            
+            document.getElementById('cardChapter').textContent = card.chapter;
+            document.getElementById('cardNumber').textContent = '#' + originalIndex;
+            document.getElementById('cardNumberBack').textContent = '#' + originalIndex;
+            document.getElementById('cardQuestion').textContent = card.q;
+            document.getElementById('cardAnswer').textContent = card.a;
+            document.getElementById('currentCard').textContent = currentCardIndex + 1;
+            document.getElementById('totalCards').textContent = shuffledCards.length;
+            document.getElementById('cardProgress').style.width = ((currentCardIndex + 1) / shuffledCards.length * 100) + '%';
+            
+            document.getElementById('flashcard').classList.remove('flipped');
+        }
+
+        function flipCard() {
+            document.getElementById('flashcard').classList.toggle('flipped');
+        }
+
+        function nextCard() {
+            if (currentCardIndex < shuffledCards.length - 1) {
+                currentCardIndex++;
+            } else {
+                currentCardIndex = 0;
+            }
+            updateCardDisplay();
+        }
+
+        function prevCard() {
+            if (currentCardIndex > 0) {
+                currentCardIndex--;
+            } else {
+                currentCardIndex = shuffledCards.length - 1;
+            }
+            updateCardDisplay();
+        }
+
+        function shuffleCards() {
+            for (var i = shuffledCards.length - 1; i > 0; i--) {
+                var j = Math.floor(Math.random() * (i + 1));
+                var temp = shuffledCards[i];
+                shuffledCards[i] = shuffledCards[j];
+                shuffledCards[j] = temp;
+            }
+            currentCardIndex = 0;
+            updateCardDisplay();
+        }
+
+        // Quiz functions
+        function setQuizMode(mode) {
+            document.querySelectorAll('#quiz-modes .mode-btn').forEach(function(btn) {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            generateQuizQuestions(mode);
+        }
+
+        function generateQuizQuestions(mode) {
+            var pool = [];
+            if (!mode || mode === 'all') {
+                pool = [...allQuestions];
+            } else if (mode === 'ics') {
+                pool = allQuestions.filter(function(q) { return q.chapter === "Chapter 22: ICS"; });
+            } else if (mode === 'detection') {
+                pool = allQuestions.filter(function(q) { return q.chapter === "Chapter 24: Detection"; });
+            } else if (mode === 'maintenance') {
+                pool = allQuestions.filter(function(q) { return q.chapter === "IFSTA Ch 6: Maintenance"; });
+            }
+            
+            for (var i = pool.length - 1; i > 0; i--) {
+                var j = Math.floor(Math.random() * (i + 1));
+                var temp = pool[i];
+                pool[i] = pool[j];
+                pool[j] = temp;
+            }
+            quizQuestions = pool.slice(0, Math.min(20, pool.length));
+            currentQuizIndex = 0;
+            quizScore = 0;
+            answered = false;
+            
+            document.getElementById('quizContent').classList.remove('hidden');
+            document.getElementById('quizResults').classList.add('hidden');
+            displayQuizQuestion();
+        }
+
+        function displayQuizQuestion() {
+            if (currentQuizIndex >= quizQuestions.length) {
+                showQuizResults();
+                return;
+            }
+            
+            var q = quizQuestions[currentQuizIndex];
+            document.getElementById('quizCurrent').textContent = currentQuizIndex + 1;
+            document.getElementById('quizTotal').textContent = quizQuestions.length;
+            document.getElementById('quizProgress').style.width = ((currentQuizIndex + 1) / quizQuestions.length * 100) + '%';
+            document.getElementById('quizQuestion').textContent = q.q;
+            document.getElementById('quizFeedback').classList.remove('show', 'correct', 'wrong');
+            document.getElementById('btn-next-q').style.display = 'none';
+            answered = false;
+            
+            var correctAnswer = q.a;
+            var wrongAnswers = allQuestions
+                .filter(function(item) { return item.a !== correctAnswer; })
+                .sort(function() { return Math.random() - 0.5; })
+                .slice(0, 3)
+                .map(function(item) { return item.a; });
+            
+            var options = [correctAnswer].concat(wrongAnswers);
+            options.sort(function() { return Math.random() - 0.5; });
+            
+            var optionsContainer = document.getElementById('quizOptions');
+            optionsContainer.innerHTML = '';
+            options.forEach(function(opt) {
+                var btn = document.createElement('div');
+                btn.className = 'quiz-option';
+                btn.textContent = opt;
+                btn.addEventListener('click', function() {
+                    selectAnswer(btn, opt, correctAnswer);
+                });
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectAnswer(btn, selected, correct) {
+            if (answered) return;
+            answered = true;
+            
+            var allOptions = document.querySelectorAll('.quiz-option');
+            allOptions.forEach(function(opt) { opt.classList.add('disabled'); });
+            
+            var feedback = document.getElementById('quizFeedback');
+            
+            if (selected === correct) {
+                btn.classList.add('correct');
+                quizScore++;
+                feedback.textContent = '✓ Correct!';
+                feedback.classList.add('correct', 'show');
+            } else {
+                btn.classList.add('wrong');
+                allOptions.forEach(function(opt) {
+                    if (opt.textContent === correct) {
+                        opt.classList.add('correct');
+                    }
+                });
+                feedback.textContent = '✗ Wrong! Correct: ' + correct;
+                feedback.classList.add('wrong', 'show');
+            }
+            
+            document.getElementById('btn-next-q').style.display = 'inline-block';
+        }
+
+        function skipQuestion() {
+            if (currentQuizIndex < quizQuestions.length - 1) {
+                currentQuizIndex++;
+                displayQuizQuestion();
+            } else {
+                showQuizResults();
+            }
+        }
+
+        function nextQuizQuestion() {
+            if (currentQuizIndex < quizQuestions.length - 1) {
+                currentQuizIndex++;
+                displayQuizQuestion();
+            } else {
+                showQuizResults();
+            }
+        }
+
+        function showQuizResults() {
+            document.getElementById('quizContent').classList.add('hidden');
+            document.getElementById('quizResults').classList.remove('hidden');
+            
+            var percentage = Math.round((quizScore / quizQuestions.length) * 100);
+            document.getElementById('finalScore').textContent = percentage + '%';
+            
+            var message = '';
+            if (percentage >= 90) message = 'Outstanding! 🔥';
+            else if (percentage >= 80) message = 'Great job! 👍';
+            else if (percentage >= 70) message = 'Good effort! 📚';
+            else message = 'Keep practicing! 💪';
+            
+            document.getElementById('scoreMessage').textContent = message + ' (' + quizScore + '/' + quizQuestions.length + ')';
+        }
+
+        function restartQuiz() {
+            generateQuizQuestions('all');
+        }
+    </script>
+</body>
+</html>
